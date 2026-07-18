@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/tun-CHANGE-ME",
+      "destination": "http://CHANGE_ME_VPS_IP:8080/tun-CHANGE-ME"
+    }
+  ]
+}
