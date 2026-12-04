@@ -14,21 +14,23 @@ export default async function handler(req, res) {
     const incoming = new URL(req.url, 'http://localhost');
 
     // Vercel передаёт исходный вложенный путь через __xray_path.
-    const xrayPath = incoming.searchParams.get('__xray_path');
-
-    let upstreamPath = incoming.pathname;
-
-    if (xrayPath !== null) {
-      upstreamPath = '/api/proxy/' + xrayPath;
-      incoming.searchParams.delete('__xray_path');
-    }
-
-    // Базовый путь.
-    if (upstreamPath === '/api/proxy') {
-      upstreamPath = '/api/proxy/';
-    }
-
-    const query = incoming.searchParams.toString();
+  const xrayPath = incoming.searchParams.get('__xray_path');
+  
+  let upstreamPath = incoming.pathname;
+  
+  if (xrayPath !== null) {
+    upstreamPath = '/api/proxy/' + xrayPath;
+    incoming.searchParams.delete('__xray_path');
+  }
+  
+  // Удаляем служебный параметр, добавленный Vercel Rewrite.
+  incoming.searchParams.delete('path');
+  
+  if (upstreamPath === '/api/proxy') {
+    upstreamPath = '/api/proxy/';
+  }
+  
+  const query = incoming.searchParams.toString();
 
     const target =
       backend.replace(/\/$/, '') +
