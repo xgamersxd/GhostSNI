@@ -13,19 +13,30 @@ export default async function handler(req, res) {
   try {
     const incoming = new URL(req.url, 'http://localhost');
 
-    // Добавляем завершающий слеш только для базового пути.
-    if (incoming.pathname === '/api/proxy') {
-      incoming.pathname = '/api/proxy/';
+    // Vercel передаёт исходный вложенный путь через __xray_path.
+    const xrayPath = incoming.searchParams.get('__xray_path');
+
+    let upstreamPath = incoming.pathname;
+
+    if (xrayPath !== null) {
+      upstreamPath = '/api/proxy/' + xrayPath;
+      incoming.searchParams.delete('__xray_path');
     }
+
+    // Базовый путь.
+    if (upstreamPath === '/api/proxy') {
+      upstreamPath = '/api/proxy/';
+    }
+
+    const query = incoming.searchParams.toString();
 
     const target =
       backend.replace(/\/$/, '') +
-      incoming.pathname +
-      incoming.search;
+      upstreamPath +
+      (query ? '?' + query : '');
 
-    console.log('[RELAY] incoming req.url:', req.url);
-    console.log('[RELAY] incoming pathname:', incoming.pathname);
-    console.log('[RELAY] upstream target:', target);
+    console.log('[RELAY] incoming:', req.url);
+    console.log('[RELAY] upstream:', target);
 
     const headers = { ...req.headers };
     delete headers.host;
