@@ -37,8 +37,8 @@ export default async function handler(req, res) {
       upstreamPath +
       (query ? '?' + query : '');
 
-    console.log('[RELAY] incoming:', req.url);
-    console.log('[RELAY] upstream:', target);
+    /// console.log('[RELAY] incoming:', req.url);
+    /// console.log('[RELAY] upstream:', target);
 
     const headers = { ...req.headers };
     delete headers.host;
