@@ -17,9 +17,14 @@ export default async function handler(req, res) {
     res.end('XRAY_BACKEND_URL is not set');
     return;
   }
-
+  
+  console.log('[RELAY] incoming req.url:', req.url);
+  console.log('[RELAY] incoming pathname:', incoming.pathname);
+  
   const target = backend.replace(/\/$/, '') + req.url;
-
+  
+  console.log('[RELAY] upstream target:', target);
+  
   try {
     const upstream = await fetch(target, {
       method: req.method,
